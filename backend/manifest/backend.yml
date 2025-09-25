@@ -1,0 +1,63 @@
+name: FlavorFiesta
+description: A recipe discovery and sharing platform.
+
+features:
+  authentication:
+    user_entity: User
+    jwt_secret: env(JWT_SECRET)
+  file_upload:
+    provider: local # For production, you would switch this to s3
+
+entities:
+  User:
+    properties:
+      name: string(required=true)
+      email: string(unique=true, required=true)
+      password: password
+    relationships:
+      - type: hasMany
+        entity: Recipe
+        foreignKey: authorId
+      - type: hasMany
+        entity: Favorite
+        foreignKey: userId
+
+  Recipe:
+    properties:
+      title: string(required=true)
+      description: string
+      ingredients: array
+      instructions: string
+      prepTime: number # in minutes
+      imageUrl: file
+    relationships:
+      - type: belongsTo
+        entity: User
+        foreignKey: authorId
+      - type: hasMany
+        entity: Favorite
+        foreignKey: recipeId
+    access_policies:
+      - role: Authenticated
+        permissions: [create, read, update, delete]
+        # Note: Logic to restrict update/delete to owners will be in the frontend/custom endpoints
+      - role: Public
+        permissions: [read]
+
+  Favorite:
+    properties:
+      favoritedAt:
+        type: date
+        default: now
+    relationships:
+      - type: belongsTo
+        entity: User
+        foreignKey: userId
+      - type: belongsTo
+        entity: Recipe
+        foreignKey: recipeId
+    access_policies:
+      - role: Authenticated
+        permissions: [create, read, delete]
+      - role: Public
+        permissions: []

@@ -1,0 +1,43 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import Button from './Button';
+import { CubeTransparentIcon } from '@heroicons/react/24/outline';
+
+const Header = () => {
+  const { user, logout } = useAuth();
+
+  return (
+    <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex-shrink-0">
+            <Link to="/" className="flex items-center space-x-2">
+              <CubeTransparentIcon className="h-8 w-8 text-blue-600"/>
+              <span className="text-2xl font-bold text-gray-900">FlavorFiesta</span>
+            </Link>
+          </div>
+          <nav className="hidden md:flex items-center space-x-8">
+            <a href="#features" className="text-gray-600 hover:text-gray-900 font-medium transition-colors">Features</a>
+            <Link to="/dashboard" className="text-gray-600 hover:text-gray-900 font-medium transition-colors">Recipes</Link>
+          </nav>
+          <div className="flex items-center space-x-4">
+            {user ? (
+              <>
+                <Button href="/dashboard" variant="secondary" size="sm">Dashboard</Button>
+                <Button onClick={logout} variant="outline" size="sm">Logout</Button>
+              </>
+            ) : (
+              <>
+                <Button href="/login" variant="secondary" size="sm">Sign In</Button>
+                <Button href="/register" size="sm">Get Started</Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
